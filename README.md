@@ -26,8 +26,9 @@ number a model-based screen has to beat.
 
 ## Assumptions to replace
 
-All marked PLACEHOLDER in `config.toml`: interest rate, health insurance cost,
-manager salary, the salary assumed inside EBITDA, and yearly reinvestment.
+Still marked PLACEHOLDER in `config.toml`: interest rate, manager salary, the
+salary assumed inside EBITDA, and yearly reinvestment. Health insurance is now
+Pete's own estimate ($28,000).
 Several labeled deals sit within a few thousand dollars of the income target,
 so these numbers change real outcomes.
 
