@@ -28,11 +28,29 @@ Numbers first, then fit. The cash test is a gate. After it, fit carries most of
 the weight. Fit has two parts: learnable (a model can estimate it) and proud to
 own (only Pete and Sara judge it, learned from logged examples, never a filter).
 
-## The yardstick
+## Division of labor (agreed Dec 30, 2026)
 
-`data/labeled_set_batch1.csv` holds 25 deals labeled by Pete on Dec 29, 2026.
-Do not edit the labels. Any new screen is measured against them with
-`python -m dealflow eval` and must beat the rules-only baseline before it is used.
+- Code scores and ranks: cash test with target and floor, multiple, distance,
+  company age, hard rules. Deterministic.
+- The model gets the inputs right: it extracts price, earnings and their kind,
+  employee count, age and location from messy listings, flags where sources
+  disagree, and writes a one-line summary. It does not decide.
+- Pete and Sara decide from a short ranked list. Their taste is not predicted.
+
+Why: a model asked to predict Pete's label did not beat the rules-only
+baseline on either labeled batch (56% vs 60%, then 48% vs 52%), and the labels
+themselves shift with layout and mood. Do not spend effort tuning
+`prompts/criteria.md` to raise label agreement.
+
+## The yardsticks
+
+`data/labeled_set_batch1.csv` and `data/labeled_set_batch2.csv` each hold 25
+deals labeled by Pete. Do not edit the labels. They are a record of his
+decisions and reasons, useful for finding new rules, not a training target.
+
+The yardstick for any model step is extraction accuracy: do the facts it pulls
+from a listing match the source when checked by hand. That set does not exist
+yet and is the next thing to build.
 
 ## Working style
 
