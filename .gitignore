@@ -3,3 +3,9 @@ __pycache__/
 *.pyc
 .env
 results/
+
+# Secrets. Never commit API keys.
+env_variables
+env_variables.*
+.env.*
+*.key
