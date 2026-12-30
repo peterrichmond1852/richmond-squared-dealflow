@@ -3,9 +3,11 @@
     python -m dealflow load     load the labeled set into deals.db
     python -m dealflow eval     score the baseline screen against Pete's labels
     python -m dealflow cash PRICE EARNINGS [cash_flow|ebitda]
-    python -m dealflow eval-model [--model ID] [--no-examples]
+    python -m dealflow eval-model [--model ID] [--no-examples] [--data FILE]
                                 score the model screen against Pete's labels
                                 (needs ANTHROPIC_API_KEY in the environment)
+                                --data scores a different labeled file, using
+                                all of batch 1 as examples
 """
 
 import sys
@@ -78,15 +80,23 @@ def cmd_eval_model(args: list) -> None:
 
     model = args[args.index("--model") + 1] if "--model" in args else ms.DEFAULT_MODEL
     use_examples = "--no-examples" not in args
+    data_path = args[args.index("--data") + 1] if "--data" in args else str(LABELED)
     cfg = load_cfg()
-    rows = db.read_labeled_csv(str(LABELED))
+    rows = db.read_labeled_csv(data_path)
+    # Judging a different file than the yardstick: use the whole yardstick as
+    # examples. Judging the yardstick itself: leave the deal being judged out.
+    outside = db.read_labeled_csv(str(LABELED)) if "--data" in args else None
 
     agree = base_agree = 0
     results = []
-    print(f"Model: {model}   Examples: {'leave-one-out' if use_examples else 'none'}")
+    how = "none" if not use_examples else ("all of batch 1" if outside else "leave-one-out")
+    print(f"Model: {model}   Data: {Path(data_path).name}   Examples: {how}")
     print(f"{'#':>2}  {'label':<13}{'model':<13}{'baseline':<13}business")
     for r in rows:
-        examples = ms.leave_one_out(rows, r) if use_examples else []
+        if not use_examples:
+            examples = []
+        else:
+            examples = outside if outside else ms.leave_one_out(rows, r)
         out = ms.model_screen(r, cfg, examples, model=model)
         base = baseline_screen(r, cfg).decision
         label = r["label_decision"]
@@ -110,7 +120,7 @@ def cmd_eval_model(args: list) -> None:
 
     out_dir = ROOT / "results"
     out_dir.mkdir(exist_ok=True)
-    tag = f"{model}{'' if use_examples else '-noexamples'}"
+    tag = f"{Path(data_path).stem}-{model}{'' if use_examples else '-noexamples'}"
     path = out_dir / f"eval-{tag}.json"
     path.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(f"Full results saved to {path.relative_to(ROOT)}")

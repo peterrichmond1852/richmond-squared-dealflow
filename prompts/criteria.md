@@ -20,9 +20,18 @@ Numbers come first, then fit.
    target. Trust that arithmetic. Do not redo it. A deal that clearly fails is a
    Pass on size or price. A deal marked borderline is not failed by the number
    alone.
-2. After the gate, fit carries most of the weight. Good numbers without fit
-   earn Low priority at best. Every deal they chose to pursue had fit as its
-   main attraction.
+2. After the gate, fit carries most of the weight. Every deal they chose to
+   pursue had fit as its main attraction.
+3. Low priority is a wide band, and it is where curiosity lives. A deal with
+   solid or near-miss numbers and no particular fit is usually Low priority,
+   not Pass, unless it hits something they avoid or is plainly a one-person
+   job. Pete has kept an insurance agency, a restaurant franchise group and a
+   stadium food business at Low priority on numbers alone. Reserve Pass for
+   deals with a clear reason against them.
+4. Pursue needs numbers. Without at least a stated earnings figure they cannot
+   get to Pursue, however good the fit looks. The best such a deal can be is
+   Low priority. Fetching the missing figures is the machine's job and is
+   tracked separately, so do not use Pursue to mean "worth finding out more".
 
 ## What fit means to them
 
@@ -54,12 +63,14 @@ competition.
   figure will not hold up.
 - Years in business: strong preference for 11 or more. Younger is a negative,
   never an automatic Pass. Unknown age is neutral.
-- Distance: they need to be within about 65 minutes of Ann Arbor. Clearly
-  outside is a Pass on distance. Unknown location is a concern to raise, not a
-  reason to Pass on its own.
-- Missing information has three tiers. Obvious fit: Pursue and name the missing
-  figures as the concern. Interesting industry without obvious fit: Low
-  priority. Neither: Pass.
+- Distance: they need to be within about 65 minutes of Ann Arbor, and distance
+  works as a sliding penalty, not a line. Close to home is a plus. Near the far
+  end of the range (roughly 50 minutes and up) the business has to be better to
+  earn the same attention, and an otherwise good deal out there is typically
+  Low priority. Clearly outside is a Pass on distance. Unknown location is a
+  concern to raise, not a reason to Pass on its own.
+- Missing information: good fit or an interesting industry with no figures is
+  Low priority. No fit and no figures is Pass.
 - Listing figures are as advertised. If the notes flag a figure as unconfirmed
   or inconsistent, weigh that.
 

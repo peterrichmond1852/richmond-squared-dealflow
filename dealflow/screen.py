@@ -22,7 +22,7 @@ class Result:
 def baseline_screen(deal: dict, cfg: dict) -> Result:
     scr = cfg["screen"]
     text = f"{deal['business']} {deal['notes']}".lower()
-    lane = deal["lane"]
+    lane = deal.get("lane")
     flags = []
 
     years = deal.get("years_in_business")

@@ -60,6 +60,26 @@ class Parsing(unittest.TestCase):
             parse_response("I think this is a pass.")
 
 
+class HardRules(unittest.TestCase):
+    PURSUE = '{"decision": "Pursue", "attraction": "Fit", "concern": "", "learnable": "high", "why": "x"}'
+
+    def test_pursue_is_capped_without_earnings(self):
+        deal = next(r for r in ROWS if r["stated_earnings"] is None)
+        out = model_screen(deal, CFG, [], client=lambda s, u, m: self.PURSUE)
+        self.assertEqual(out["decision"], "Low priority")
+        self.assertEqual(out["concern"], "Missing info")
+        self.assertIn("get price and earnings", out["next_action"])
+
+    def test_pursue_stands_with_earnings(self):
+        deal = next(r for r in ROWS if r["stated_earnings"] is not None)
+        out = model_screen(deal, CFG, [], client=lambda s, u, m: self.PURSUE)
+        self.assertEqual(out["decision"], "Pursue")
+
+    def test_drive_time_is_shown_when_known(self):
+        deal = dict(ROWS[3], drive_minutes=58)
+        self.assertIn("about 58 minutes from home", build_prompt(deal, CFG, []))
+
+
 class FakeClient(unittest.TestCase):
     def test_end_to_end_with_fake_model(self):
         seen = {}

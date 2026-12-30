@@ -43,7 +43,9 @@ DEAL_COLS = [
     "id", "business", "notes", "years_in_business", "location", "in_radius",
     "asking_price", "stated_earnings", "earnings_kind", "revenue", "lane", "source_url",
 ]
-NUMERIC = {"id", "years_in_business", "asking_price", "stated_earnings", "revenue", "lane"}
+NUMERIC = {"id", "years_in_business", "asking_price", "stated_earnings", "revenue", "lane",
+           "drive_minutes", "employee_count"}
+WHOLE = {"id", "years_in_business", "lane", "drive_minutes", "employee_count"}
 
 
 def connect(path: str) -> sqlite3.Connection:
@@ -59,7 +61,7 @@ def _clean(row: dict) -> dict:
         val = val.strip() if val else ""
         if key in NUMERIC:
             out[key] = float(val) if val else None
-            if out[key] is not None and key in {"id", "years_in_business", "lane"}:
+            if out[key] is not None and key in WHOLE:
                 out[key] = int(out[key])
         else:
             out[key] = val

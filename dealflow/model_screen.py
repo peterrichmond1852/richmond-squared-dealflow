@@ -53,14 +53,49 @@ def cash_summary(deal: dict, cfg: dict) -> str:
     )
 
 
+def next_action(deal: dict) -> str:
+    """What the machine should do next. Separate from how much attention the deal gets."""
+    todo = []
+    if deal.get("stated_earnings") is None or deal.get("asking_price") is None:
+        todo.append("get price and earnings")
+    if deal.get("drive_minutes") is None and deal.get("in_radius") != "no":
+        todo.append("confirm location and drive time")
+    if deal.get("years_in_business") is None:
+        todo.append("find company age")
+    if deal.get("employee_count") is None:
+        todo.append("find employee count")
+    return "; ".join(todo)
+
+
+def apply_hard_rules(deal: dict, out: dict) -> dict:
+    """Rules Pete stated outright are enforced in code, not left to the model."""
+    out = dict(out)
+    if out["decision"] == "Pursue" and deal.get("stated_earnings") is None:
+        # Pursue needs numbers. Without stated earnings the ceiling is Low priority.
+        out["decision"] = "Low priority"
+        out["concern"] = "Missing info"
+        out["capped"] = "pursue needs numbers"
+    out["next_action"] = next_action(deal)
+    return out
+
+
+def _location(deal: dict) -> str:
+    minutes = deal.get("drive_minutes")
+    if minutes is not None:
+        return f"{deal['location']} (about {minutes} minutes from home)"
+    return f"{deal['location']} (within radius: {deal['in_radius']}, drive time not known)"
+
+
 def deal_facts(deal: dict, cfg: dict) -> str:
     years = deal.get("years_in_business")
+    staff = deal.get("employee_count")
     kind = {"cash_flow": "cash flow, likely SDE", "ebitda": "EBITDA", "unknown": "kind unknown"}[deal["earnings_kind"]]
     lines = [
         f"Business: {deal['business']}",
         f"Description and flags: {deal['notes']}",
         f"Years in business: {years if years is not None else 'not stated'}",
-        f"Location: {deal['location']} (within radius: {deal['in_radius']})",
+        f"Employees: {staff if staff is not None else 'not stated'}",
+        f"Location: {_location(deal)}",
         f"Asking price: {_money(deal.get('asking_price'))}",
         f"Stated earnings: {_money(deal.get('stated_earnings'))} ({kind})",
         f"Revenue: {_money(deal.get('revenue'))}",
@@ -127,7 +162,7 @@ def call_api(system: str, user: str, model: str) -> str:
 
 def model_screen(deal: dict, cfg: dict, examples: list, model: str = DEFAULT_MODEL, client=None) -> dict:
     reply = (client or call_api)(CRITERIA, build_prompt(deal, cfg, examples), model)
-    return parse_response(reply)
+    return apply_hard_rules(deal, parse_response(reply))
 
 
 def leave_one_out(rows: list, deal: dict) -> list:
