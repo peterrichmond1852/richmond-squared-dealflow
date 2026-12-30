@@ -15,7 +15,9 @@ manager_salary = 110000       # PLACEHOLDER: cost to hire someone to do the curr
 owner_salary_in_ebitda = 110000  # PLACEHOLDER: salary already deducted when a listing quotes true EBITDA
 
 [financing]
-rate = 0.105                  # PLACEHOLDER: confirm against a current SBA 7(a) lender quote
+rate = 0.1025                 # Chosen by Pete, Dec 30 2026: the SBA cap on a variable 7(a) loan
+                              # over $350k (prime 7.25% + 3.00%). Moves when prime moves.
+                              # Not a lender quote. Replace with one when available.
 term_years = 10
 equity_pct = 0.10             # SBA minimum equity injection, confirm with lender
 sba_7a_cap = 5000000

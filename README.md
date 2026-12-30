@@ -26,9 +26,10 @@ number a model-based screen has to beat.
 
 ## Assumptions to replace
 
-Still marked PLACEHOLDER in `config.toml`: interest rate, manager salary, the
-salary assumed inside EBITDA, and yearly reinvestment. Health insurance is now
-Pete's own estimate ($28,000).
+Still marked PLACEHOLDER in `config.toml`: manager salary, the salary assumed
+inside EBITDA, and yearly reinvestment. Health insurance is now Pete's own
+estimate ($28,000). The loan rate is 10.25%, today's SBA cap on a variable
+7(a) loan of this size, chosen by Pete and not yet a lender's quote.
 Several labeled deals sit within a few thousand dollars of the income target,
 so these numbers change real outcomes.
 
