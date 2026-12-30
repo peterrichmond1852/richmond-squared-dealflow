@@ -3,6 +3,11 @@
     python -m dealflow load     load the labeled set into deals.db
     python -m dealflow eval     score the baseline screen against Pete's labels
     python -m dealflow cash PRICE EARNINGS [cash_flow|ebitda]
+    python -m dealflow eval-model [--model ID] [--no-examples] [--data FILE]
+                                score the model screen against Pete's labels
+                                (needs ANTHROPIC_API_KEY in the environment)
+                                --data scores a different labeled file, using
+                                all of batch 1 as examples
 """
 
 import sys
@@ -29,9 +34,10 @@ def cmd_load() -> None:
     print(f"Loaded {n} labeled deals into deals.db")
 
 
-def cmd_eval() -> None:
+def cmd_eval(args: list = ()) -> None:
     cfg = load_cfg()
-    rows = db.read_labeled_csv(str(LABELED))
+    data_path = args[args.index("--data") + 1] if "--data" in args else str(LABELED)
+    rows = db.read_labeled_csv(data_path)
     agree = 0
     confusion = Counter()
     print(f"{'#':>2}  {'label':<13}{'baseline':<13}{'cash to owner':>14}  business")
@@ -68,12 +74,70 @@ def cmd_cash(args: list) -> None:
           f"({'passes' if c.passes_with_manager else 'fails'})")
 
 
+def cmd_eval_model(args: list) -> None:
+    import json
+
+    from . import model_screen as ms
+
+    model = args[args.index("--model") + 1] if "--model" in args else ms.DEFAULT_MODEL
+    use_examples = "--no-examples" not in args
+    data_path = args[args.index("--data") + 1] if "--data" in args else str(LABELED)
+    cfg = load_cfg()
+    rows = db.read_labeled_csv(data_path)
+    # Judging a different file than the yardstick: use the whole yardstick as
+    # examples. Judging the yardstick itself: leave the deal being judged out.
+    outside = db.read_labeled_csv(str(LABELED)) if "--data" in args else None
+
+    agree = base_agree = 0
+    results = []
+    how = "none" if not use_examples else ("all of batch 1" if outside else "leave-one-out")
+    print(f"Model: {model}   Data: {Path(data_path).name}   Examples: {how}")
+    print(f"{'#':>2}  {'label':<13}{'model':<13}{'baseline':<13}business")
+    for r in rows:
+        if not use_examples:
+            examples = []
+        else:
+            examples = outside if outside else ms.leave_one_out(rows, r)
+        out = ms.model_screen(r, cfg, examples, model=model)
+        base = baseline_screen(r, cfg).decision
+        label = r["label_decision"]
+        ok = out["decision"] == label
+        agree += ok
+        base_agree += base == label
+        results.append({"id": r["id"], "business": r["business"], "source_url": r["source_url"],
+                        "label": label, "baseline": base, "model": out})
+        print(f"{r['id']:>2}{' ' if ok else 'x'} {label:<13}{out['decision']:<13}{base:<13}{r['business']}")
+        if not ok:
+            print(f"{'':>6}model said: {out.get('why', '')}")
+            print(f"{'':>6}Pete said:  {r['label_why']}")
+
+    n = len(rows)
+    print()
+    print(f"Model agreement:    {agree} of {n} ({agree / n:.0%})")
+    print(f"Baseline agreement: {base_agree} of {n} ({base_agree / n:.0%})")
+    pursues = [x for x in results if x["label"] == "Pursue"]
+    kept = sum(x["model"]["decision"] != "Pass" for x in pursues)
+    print(f"Labeled pursues the model did not pass on: {kept} of {len(pursues)}")
+
+    out_dir = ROOT / "results"
+    out_dir.mkdir(exist_ok=True)
+    tag = f"{Path(data_path).stem}-{model}{'' if use_examples else '-noexamples'}"
+    path = out_dir / f"eval-{tag}.json"
+    path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    print(f"Full results saved to {path.relative_to(ROOT)}")
+
+
 def main() -> None:
     cmd, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
-    if cmd == "load":
+    if cmd == "eval-model":
+        try:
+            cmd_eval_model(args)
+        except RuntimeError as e:
+            sys.exit(str(e))
+    elif cmd == "load":
         cmd_load()
     elif cmd == "eval":
-        cmd_eval()
+        cmd_eval(args)
     elif cmd == "cash" and len(args) >= 2:
         cmd_cash(args)
     else:
