@@ -20,6 +20,10 @@ it here and run `python -m dealflow eval` to see what moved.
 - Missing data stays missing. Do not fill gaps with guesses.
 - Anything a person reads (digest, one-pager, sheet) puts the description,
   flags and years in business next to the company name, ahead of the numbers.
+- Every deal a person sees carries a link to its source listing. Prefer the
+  listing's own page over a search results page. If only a results page is
+  known, say so next to the link, and make "find the direct listing link" a
+  next action. A deal with no source link at all is not shown as fact.
 - CIMs under NDA do not go into prompts until the NDA has been checked.
 
 ## How Pete screens

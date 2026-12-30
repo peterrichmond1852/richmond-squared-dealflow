@@ -85,6 +85,22 @@ class HardRules(unittest.TestCase):
         self.assertIn("about 58 minutes from home", build_prompt(deal, CFG, []))
 
 
+class SourceLinks(unittest.TestCase):
+    def test_every_labeled_deal_has_a_source_link(self):
+        batch2 = db.read_labeled_csv(str(ROOT / "data" / "labeled_set_batch2.csv"))
+        for deal in ROWS + batch2:
+            self.assertTrue(deal["source_url"].startswith("https://"), deal["business"])
+
+    def test_results_pages_are_told_apart_from_listings(self):
+        from dealflow.model_screen import is_direct_listing, next_action
+        listing = "https://www.bizbuysell.com/business-opportunity/hardwood-steam-bending-company/2564766/"
+        results = "https://www.bizbuysell.com/michigan/building-and-construction-businesses-for-sale/"
+        self.assertTrue(is_direct_listing(listing))
+        self.assertFalse(is_direct_listing(results))
+        deal = dict(ROWS[0], source_url=results)
+        self.assertIn("find the direct listing link", next_action(deal))
+
+
 class FakeClient(unittest.TestCase):
     def test_end_to_end_with_fake_model(self):
         seen = {}

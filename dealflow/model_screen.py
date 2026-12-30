@@ -54,6 +54,16 @@ def cash_summary(deal: dict, cfg: dict) -> str:
     )
 
 
+def is_direct_listing(url: str) -> bool:
+    """True when the link points at one listing, not a page of search results."""
+    results_page_marks = ("-for-sale/", "-for-sale", "/businesses-for-sale", "/listings?", "/city/")
+    one_listing_marks = ("/business-opportunity/", "/business-for-sale/", "/business-listing/",
+                         "/listings/", "/d/biz-sale/", "/deals/", "/biz/Business-Opportunity/")
+    if any(mark in url for mark in one_listing_marks):
+        return True
+    return not any(mark in url for mark in results_page_marks)
+
+
 def next_action(deal: dict) -> str:
     """What the machine should do next. Separate from how much attention the deal gets."""
     todo = []
@@ -65,6 +75,11 @@ def next_action(deal: dict) -> str:
         todo.append("find company age")
     if deal.get("employee_count") is None:
         todo.append("find employee count")
+    url = deal.get("source_url") or ""
+    if not url:
+        todo.append("find the source listing")
+    elif not is_direct_listing(url):
+        todo.append("find the direct listing link (only a results page is known)")
     return "; ".join(todo)
 
 

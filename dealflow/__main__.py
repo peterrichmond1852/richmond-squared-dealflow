@@ -104,8 +104,8 @@ def cmd_eval_model(args: list) -> None:
         ok = out["decision"] == label
         agree += ok
         base_agree += base == label
-        results.append({"id": r["id"], "business": r["business"], "label": label,
-                        "baseline": base, "model": out})
+        results.append({"id": r["id"], "business": r["business"], "source_url": r["source_url"],
+                        "label": label, "baseline": base, "model": out})
         print(f"{r['id']:>2}{' ' if ok else 'x'} {label:<13}{out['decision']:<13}{base:<13}{r['business']}")
         if not ok:
             print(f"{'':>6}model said: {out.get('why', '')}")
