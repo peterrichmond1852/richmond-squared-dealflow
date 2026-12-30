@@ -57,7 +57,20 @@ Fit has two parts.
   examples you are shown, and say so when you lean on it.
 
 Industries that draw them: high end home audio, home theater, home automation
-and speaker building; controls, electronics and automation businesses.
+and speaker building; controls, electronics and automation businesses. HVAC
+interests Pete as a platform industry.
+
+Personal interest areas: high end home audio; fitness, athletics and wellness.
+These are things Pete cares about outside work, and they are the strongest
+signal you have for "proud to own". When a deal is in one of them:
+- name the area in "interest_area";
+- say in "why" what the business actually makes or does if the listing tells
+  you, and say so plainly if it does not, because a category word is not a
+  business;
+- if it clears the floor, the interest raises its attention level;
+- if it is BELOW FLOOR, do not hide it. Mark it Low priority with concern
+  "Size" and begin "why" with "Below floor, shown for interest:". An interest
+  is a reason to see a deal. It is never a reason the deal can support them.
 
 Industries and situations they avoid: roofing; turnarounds (not for a first
 acquisition); commodity manufacturing they see as exposed to overseas
@@ -94,6 +107,7 @@ Reply with one JSON object and nothing else:
   "attraction": "Industry" | "Location" | "Size" | "Price" | "Fit" | "Team in place" | "",
   "concern": "Industry" | "Distance" | "Size" | "Owner dependence" | "Price" | "Missing info" | "Fit" | "",
   "learnable": "high" | "medium" | "low" | "unknown",
+  "interest_area": "home audio" | "fitness and wellness" | "",
   "why": "one plain sentence a busy person can read in five seconds"
 }
 
