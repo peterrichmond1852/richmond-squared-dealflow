@@ -1,0 +1,78 @@
+import tomllib
+import unittest
+from pathlib import Path
+
+from dealflow import db
+from dealflow.model_screen import (
+    build_prompt, cash_summary, leave_one_out, model_screen, parse_response,
+)
+
+ROOT = Path(__file__).resolve().parent.parent
+with open(ROOT / "config.toml", "rb") as f:
+    CFG = tomllib.load(f)
+ROWS = db.read_labeled_csv(str(ROOT / "data" / "labeled_set_batch1.csv"))
+
+
+class Leakage(unittest.TestCase):
+    """The deal being judged must never appear among the labeled examples."""
+
+    def test_held_out_deal_is_not_an_example(self):
+        for deal in ROWS:
+            examples = leave_one_out(ROWS, deal)
+            self.assertEqual(len(examples), len(ROWS) - 1)
+            self.assertNotIn(deal["id"], [e["id"] for e in examples])
+
+    def test_prompt_never_shows_the_held_out_label(self):
+        for deal in ROWS:
+            prompt = build_prompt(deal, CFG, leave_one_out(ROWS, deal))
+            target = prompt.split("<deal>")[1]
+            self.assertNotIn("Pete's decision", target)
+            self.assertNotIn("His words", target)
+            # Exactly one "decision" line per example, none for the held-out deal.
+            self.assertEqual(prompt.count("Pete's decision:"), len(ROWS) - 1)
+
+    def test_lane_is_not_shown(self):
+        prompt = build_prompt(ROWS[0], CFG, leave_one_out(ROWS, ROWS[0]))
+        self.assertNotIn("lane", prompt.lower())
+
+
+class CashSummary(unittest.TestCase):
+    def test_missing_numbers(self):
+        deal = next(r for r in ROWS if r["asking_price"] is None)
+        self.assertIn("cannot be run", cash_summary(deal, CFG))
+
+    def test_painter_is_borderline(self):
+        painter = next(r for r in ROWS if r["business"] == "Painting company")
+        self.assertIn("BORDERLINE", cash_summary(painter, CFG))
+
+
+class Parsing(unittest.TestCase):
+    def test_json_with_text_around_it(self):
+        out = parse_response('Sure.\n{"decision": "Pass", "concern": "Industry", "why": "x"}\nDone')
+        self.assertEqual(out["decision"], "Pass")
+
+    def test_bad_decision_is_rejected(self):
+        with self.assertRaises(ValueError):
+            parse_response('{"decision": "Maybe"}')
+
+    def test_no_json_is_rejected(self):
+        with self.assertRaises(ValueError):
+            parse_response("I think this is a pass.")
+
+
+class FakeClient(unittest.TestCase):
+    def test_end_to_end_with_fake_model(self):
+        seen = {}
+
+        def fake(system, user, model):
+            seen["system"], seen["user"], seen["model"] = system, user, model
+            return '{"decision": "Low priority", "attraction": "Size", "concern": "Industry", "learnable": "medium", "why": "ok"}'
+
+        out = model_screen(ROWS[0], CFG, leave_one_out(ROWS, ROWS[0]), client=fake)
+        self.assertEqual(out["decision"], "Low priority")
+        self.assertIn("Numbers come first", seen["system"])
+        self.assertIn(ROWS[0]["business"], seen["user"])
+
+
+if __name__ == "__main__":
+    unittest.main()

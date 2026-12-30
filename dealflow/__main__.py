@@ -3,6 +3,9 @@
     python -m dealflow load     load the labeled set into deals.db
     python -m dealflow eval     score the baseline screen against Pete's labels
     python -m dealflow cash PRICE EARNINGS [cash_flow|ebitda]
+    python -m dealflow eval-model [--model ID] [--no-examples]
+                                score the model screen against Pete's labels
+                                (needs ANTHROPIC_API_KEY in the environment)
 """
 
 import sys
@@ -68,9 +71,59 @@ def cmd_cash(args: list) -> None:
           f"({'passes' if c.passes_with_manager else 'fails'})")
 
 
+def cmd_eval_model(args: list) -> None:
+    import json
+
+    from . import model_screen as ms
+
+    model = args[args.index("--model") + 1] if "--model" in args else ms.DEFAULT_MODEL
+    use_examples = "--no-examples" not in args
+    cfg = load_cfg()
+    rows = db.read_labeled_csv(str(LABELED))
+
+    agree = base_agree = 0
+    results = []
+    print(f"Model: {model}   Examples: {'leave-one-out' if use_examples else 'none'}")
+    print(f"{'#':>2}  {'label':<13}{'model':<13}{'baseline':<13}business")
+    for r in rows:
+        examples = ms.leave_one_out(rows, r) if use_examples else []
+        out = ms.model_screen(r, cfg, examples, model=model)
+        base = baseline_screen(r, cfg).decision
+        label = r["label_decision"]
+        ok = out["decision"] == label
+        agree += ok
+        base_agree += base == label
+        results.append({"id": r["id"], "business": r["business"], "label": label,
+                        "baseline": base, "model": out})
+        print(f"{r['id']:>2}{' ' if ok else 'x'} {label:<13}{out['decision']:<13}{base:<13}{r['business']}")
+        if not ok:
+            print(f"{'':>6}model said: {out.get('why', '')}")
+            print(f"{'':>6}Pete said:  {r['label_why']}")
+
+    n = len(rows)
+    print()
+    print(f"Model agreement:    {agree} of {n} ({agree / n:.0%})")
+    print(f"Baseline agreement: {base_agree} of {n} ({base_agree / n:.0%})")
+    pursues = [x for x in results if x["label"] == "Pursue"]
+    kept = sum(x["model"]["decision"] != "Pass" for x in pursues)
+    print(f"Labeled pursues the model did not pass on: {kept} of {len(pursues)}")
+
+    out_dir = ROOT / "results"
+    out_dir.mkdir(exist_ok=True)
+    tag = f"{model}{'' if use_examples else '-noexamples'}"
+    path = out_dir / f"eval-{tag}.json"
+    path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    print(f"Full results saved to {path.relative_to(ROOT)}")
+
+
 def main() -> None:
     cmd, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
-    if cmd == "load":
+    if cmd == "eval-model":
+        try:
+            cmd_eval_model(args)
+        except RuntimeError as e:
+            sys.exit(str(e))
+    elif cmd == "load":
         cmd_load()
     elif cmd == "eval":
         cmd_eval()
