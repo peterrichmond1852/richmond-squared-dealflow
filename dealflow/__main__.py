@@ -34,9 +34,10 @@ def cmd_load() -> None:
     print(f"Loaded {n} labeled deals into deals.db")
 
 
-def cmd_eval() -> None:
+def cmd_eval(args: list = ()) -> None:
     cfg = load_cfg()
-    rows = db.read_labeled_csv(str(LABELED))
+    data_path = args[args.index("--data") + 1] if "--data" in args else str(LABELED)
+    rows = db.read_labeled_csv(data_path)
     agree = 0
     confusion = Counter()
     print(f"{'#':>2}  {'label':<13}{'baseline':<13}{'cash to owner':>14}  business")
@@ -136,7 +137,7 @@ def main() -> None:
     elif cmd == "load":
         cmd_load()
     elif cmd == "eval":
-        cmd_eval()
+        cmd_eval(args)
     elif cmd == "cash" and len(args) >= 2:
         cmd_cash(args)
     else:
