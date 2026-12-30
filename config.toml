@@ -1,0 +1,23 @@
+# Every number here is an assumption to confirm, not a fact.
+# The source of truth for the rules is the project doc deal-evaluation-criteria.md.
+# When a rule changes there, change it here and run: python -m dealflow eval
+
+[buyer]
+income_target = 215000        # annual income to replace
+health_insurance = 30000      # PLACEHOLDER: family coverage on the private market, get a real quote
+manager_salary = 110000       # PLACEHOLDER: cost to hire someone to do the current owner's job
+owner_salary_in_ebitda = 110000  # PLACEHOLDER: salary already deducted when a listing quotes true EBITDA
+
+[financing]
+rate = 0.105                  # PLACEHOLDER: confirm against a current SBA 7(a) lender quote
+term_years = 10
+equity_pct = 0.10             # SBA minimum equity injection, confirm with lender
+sba_7a_cap = 5000000
+
+[screen]
+max_multiple = 4.5            # top of the offer range (2 to 4.5x)
+low_multiple_warning = 2.0    # at or below this, flag it: the owner may be the business
+min_years = 11                # strong preference, lowers the score, never a cutoff
+capex_pct = 0.05              # PLACEHOLDER: yearly reinvestment as a share of earnings
+skip_industries = ["roofing"]
+skip_keywords = ["turnaround"]
