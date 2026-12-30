@@ -7,7 +7,10 @@ income_target = 215000        # annual income to replace
 income_floor = 125000         # PROVISIONAL (Pete, Dec 29 2026; to confirm with Sara): lowest
                               # income they could live on for the first few years of a platform deal
 health_insurance = 28000      # Pete's estimate, Dec 30 2026: yearly premiums plus expected
-                              # out-of-pocket costs (was a $30,000 placeholder)
+                              # out-of-pocket costs (was a $30,000 placeholder).
+                              # Charged in full on purpose. Pete pays something for
+                              # health care today, so this overstates the added cost.
+                              # He chose to leave it conservative. Do not net it down.
 manager_salary = 110000       # PLACEHOLDER: cost to hire someone to do the current owner's job
 owner_salary_in_ebitda = 110000  # PLACEHOLDER: salary already deducted when a listing quotes true EBITDA
 
