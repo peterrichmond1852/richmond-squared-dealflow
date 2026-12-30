@@ -6,12 +6,18 @@
 income_target = 215000        # annual income to replace
 income_floor = 125000         # PROVISIONAL (Pete, Dec 29 2026; to confirm with Sara): lowest
                               # income they could live on for the first few years of a platform deal
-health_insurance = 30000      # PLACEHOLDER: family coverage on the private market, get a real quote
+health_insurance = 28000      # Pete's estimate, Dec 30 2026: yearly premiums plus expected
+                              # out-of-pocket costs (was a $30,000 placeholder).
+                              # Charged in full on purpose. Pete pays something for
+                              # health care today, so this overstates the added cost.
+                              # He chose to leave it conservative. Do not net it down.
 manager_salary = 110000       # PLACEHOLDER: cost to hire someone to do the current owner's job
 owner_salary_in_ebitda = 110000  # PLACEHOLDER: salary already deducted when a listing quotes true EBITDA
 
 [financing]
-rate = 0.105                  # PLACEHOLDER: confirm against a current SBA 7(a) lender quote
+rate = 0.1025                 # Chosen by Pete, Dec 30 2026: the SBA cap on a variable 7(a) loan
+                              # over $350k (prime 7.25% + 3.00%). Moves when prime moves.
+                              # Not a lender quote. Replace with one when available.
 term_years = 10
 equity_pct = 0.10             # SBA minimum equity injection, confirm with lender
 sba_7a_cap = 5000000

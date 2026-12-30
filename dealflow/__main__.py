@@ -69,9 +69,12 @@ def cmd_cash(args: list) -> None:
     print(f"Multiple            {c.multiple:,.2f}x")
     print(f"Loan                {c.loan:,.0f}  (tier {c.tier})")
     print(f"Debt service / yr   {c.debt_service:,.0f}")
-    print(f"Cash to owner       {c.owner_cash:,.0f}  ({'passes' if c.passes else 'fails'})")
-    print(f"After paying a mgr  {c.owner_cash_after_manager:,.0f}  "
-          f"({'passes' if c.passes_with_manager else 'fails'})")
+    band = {"target": "meets the income target",
+            "platform": "platform range: clears the floor, short of the target",
+            "below_floor": "below the floor"}[c.band]
+    near = ", within 10% of the floor" if c.near_floor else ""
+    print(f"Cash to owner       {c.owner_cash:,.0f}  ({band}{near})")
+    print(f"After paying a mgr  {c.owner_cash_after_manager:,.0f}")
 
 
 def cmd_eval_model(args: list) -> None:
