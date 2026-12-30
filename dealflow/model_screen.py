@@ -61,6 +61,8 @@ def is_direct_listing(url: str) -> bool:
                          "/listings/", "/d/biz-sale/", "/deals/", "/biz/Business-Opportunity/")
     if any(mark in url for mark in one_listing_marks):
         return True
+    if url.endswith(".aspx") and "/city/" not in url:
+        return True  # single-listing pages on businessesforsale.com and similar
     return not any(mark in url for mark in results_page_marks)
 
 
