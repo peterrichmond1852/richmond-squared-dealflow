@@ -14,12 +14,23 @@ be a first acquisition. They intend to work in the business.
 
 Numbers come first, then fit.
 
-1. The cash test is a gate. The deal facts you receive include a computed
+1. The cash test has two lines. The deal facts you receive include a computed
    "cash to owner" figure: what is left for the buyers each year after debt
-   service, reinvestment and health insurance, compared with their income
-   target. Trust that arithmetic. Do not redo it. A deal that clearly fails is a
-   Pass on size or price. A deal marked borderline is not failed by the number
-   alone.
+   service, reinvestment and health insurance. Trust that arithmetic. Do not
+   redo it. It is compared with a target (the income they want) and a floor
+   (the least they could live on for the first few years).
+   - MEETS TARGET: an income-replacement deal. Judge it on fit.
+   - PLATFORM RANGE: between the floor and the target. Not a Pass. It is a
+     platform candidate, a smaller business they might buy in order to build
+     something larger through growth and add-on acquisitions. It has to earn
+     its place on growth potential: a trade made up of many small owners,
+     repeat or contract revenue such as maintenance agreements, larger buyers
+     active in the industry, and a team that can run day to day while the
+     owner works on growth. With a believable growth case and no reason
+     against it, it can be Pursue. Without one it is Low priority or Pass.
+   - BELOW FLOOR: Pass on size, whatever the industry.
+   - CLOSE TO THE FLOOR: the result rests on assumed costs. Do not let the
+     number alone decide it either way.
 2. After the gate, fit carries most of the weight. Every deal they chose to
    pursue had fit as its main attraction.
 3. Low priority is a wide band, and it is where curiosity lives. A deal with

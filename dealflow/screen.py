@@ -57,10 +57,16 @@ def baseline_screen(deal: dict, cfg: dict) -> Result:
     if not cash.passes_with_manager:
         flags.append("fails cash test once a manager is paid: may be a job, not a business")
 
-    if not cash.passes:
+    if cash.near_floor:
+        flags.append("within 10% of the income floor: outcome rests on assumed costs")
+    if not cash.clears_floor:
         return Result("Pass", "Size", flags, cash)
     if cash.multiple > scr["max_multiple"]:
         return Result("Pass", "Price", flags, cash)
+    if cash.band == "platform":
+        # Rules cannot judge a growth case, so the most they can say is "look".
+        flags.append("platform range: below income target, needs a growth case")
+        return Result("Low priority", "Size", flags, cash)
     if lane in (1, 2):
         return Result("Pursue", "", flags, cash)
     return Result("Low priority", "", flags, cash)

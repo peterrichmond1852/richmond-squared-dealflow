@@ -38,16 +38,17 @@ def cash_summary(deal: dict, cfg: dict) -> str:
         return "Cash test: cannot be run, price or earnings missing."
     c = cash_to_owner(price, earnings, deal["earnings_kind"], cfg)
     target = cfg["buyer"]["income_target"]
-    gap = (c.owner_cash - target) / target
-    if abs(gap) <= BORDERLINE_BAND:
-        verdict = "BORDERLINE (within 10% of target, rests on assumed costs)"
-    elif gap > 0:
-        verdict = "PASSES"
-    else:
-        verdict = "FAILS"
+    floor = cfg["buyer"].get("income_floor", target)
+    verdict = {
+        "target": "MEETS TARGET",
+        "platform": "PLATFORM RANGE (clears the floor, short of the target)",
+        "below_floor": "BELOW FLOOR",
+    }[c.band]
+    if c.near_floor:
+        verdict += ", CLOSE TO THE FLOOR (within 10%, rests on assumed costs)"
     return (
         f"Cash test: {verdict}. Cash to owner about {_money(c.owner_cash)} a year against a "
-        f"target of {_money(target)}. Multiple {c.multiple:.1f}x. "
+        f"target of {_money(target)} and a floor of {_money(floor)}. Multiple {c.multiple:.1f}x. "
         f"After also paying a manager: {_money(c.owner_cash_after_manager)}. "
         f"Financing tier {c.tier} ({'fits SBA 7(a)' if c.tier == 'A' else 'needs more than SBA 7(a)'})."
     )

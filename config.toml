@@ -4,6 +4,8 @@
 
 [buyer]
 income_target = 215000        # annual income to replace
+income_floor = 125000         # PROVISIONAL (Pete, Dec 29 2026; to confirm with Sara): lowest
+                              # income they could live on for the first few years of a platform deal
 health_insurance = 30000      # PLACEHOLDER: family coverage on the private market, get a real quote
 manager_salary = 110000       # PLACEHOLDER: cost to hire someone to do the current owner's job
 owner_salary_in_ebitda = 110000  # PLACEHOLDER: salary already deducted when a listing quotes true EBITDA

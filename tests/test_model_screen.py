@@ -41,9 +41,14 @@ class CashSummary(unittest.TestCase):
         deal = next(r for r in ROWS if r["asking_price"] is None)
         self.assertIn("cannot be run", cash_summary(deal, CFG))
 
-    def test_painter_is_borderline(self):
+    def test_painter_is_in_the_platform_range(self):
+        # About $213k to owner: under the $215k target, well over the $125k floor.
         painter = next(r for r in ROWS if r["business"] == "Painting company")
-        self.assertIn("BORDERLINE", cash_summary(painter, CFG))
+        self.assertIn("PLATFORM RANGE", cash_summary(painter, CFG))
+
+    def test_below_floor_is_named(self):
+        supplier = next(r for r in ROWS if r["business"].startswith("Surface prep"))
+        self.assertIn("BELOW FLOOR", cash_summary(supplier, CFG))
 
 
 class Parsing(unittest.TestCase):
