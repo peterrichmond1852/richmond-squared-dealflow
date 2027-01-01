@@ -61,6 +61,9 @@ from a listing match the source when checked by hand.
 - `data/extraction_key.csv` is the hand-checked key. A person fills it in. Do
   not edit it to make a score look better. It does not exist until Pete has
   checked a first set.
+- Two rules Pete set for what counts as the stated figure (Jan 1, 2027): where a
+  listing's header field and its description disagree, the description wins;
+  and a projected or pro-forma profit figure is never earnings.
 - `python -m dealflow eval-extract` scores a draft against the key. An invented
   value (the key is blank, the model gave a number) is the worst kind of miss.
 
