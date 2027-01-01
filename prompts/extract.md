@@ -16,6 +16,14 @@ Rules
     net_income  net income or net profit
     unknown     a profit figure with no clear label
   Do not decide what the figure "really" is. Copy the label.
+- A listing often has summary fields at the top and a written description below.
+  When the two give different figures for the same thing, the description is
+  the stated figure, and the disagreement goes in conflicts. If the description
+  only rounds the field's number ("$527,000" for $527,350), they agree: use the
+  exact number.
+- A projected, pro-forma, forecast or "on pace for" profit figure is never
+  earnings. If the only profit figure is a projection, earnings and
+  earnings_kind are null, and the projection is mentioned in conflicts.
 - year_established only when a year is stated. years_in_business only when a
   number of years is stated. Do not derive one from the other.
 - location is the most specific place the listing gives, as "City, ST" or
