@@ -80,7 +80,7 @@ left blank.
 
 `data/extraction_key_draft.csv` is a first draft of the key for ten listings,
 read from the live pages on Dec 31, 2026. It is not the yardstick until a
-person has checked it. Save each page under the name in its `file` column,
-check each row against the page, fill in `checked_by` and `checked_on`, then
+person has checked it. Each page was saved into `data/listings` under the name in its `file` column.
+Check each row against the page, fill in `checked_by` and `checked_on`, then
 save it as `data/extraction_key.csv`. Four listings from the labeled batches
 (ids 20, 21, 24, 122) had already been taken down and could not be read.
