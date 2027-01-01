@@ -2,7 +2,7 @@
 
     python -m dealflow load     load the labeled set into deals.db
     python -m dealflow eval     score the baseline screen against Pete's labels
-    python -m dealflow cash PRICE EARNINGS [cash_flow|ebitda]
+    python -m dealflow cash PRICE EARNINGS [cash_flow|ebitda] [--real-estate VALUE]
     python -m dealflow eval-model [--model ID] [--no-examples] [--data FILE]
                                 score the model screen against Pete's labels
                                 (needs ANTHROPIC_API_KEY in the environment)
@@ -64,10 +64,17 @@ def cmd_eval(args: list = ()) -> None:
 
 def cmd_cash(args: list) -> None:
     price, earnings = float(args[0]), float(args[1])
-    kind = args[2] if len(args) > 2 else "cash_flow"
-    c = cash_to_owner(price, earnings, kind, load_cfg())
-    print(f"Multiple            {c.multiple:,.2f}x")
+    re_value = float(args[args.index("--real-estate") + 1]) if "--real-estate" in args else None
+    rest = [a for a in args[2:] if a in ("cash_flow", "ebitda", "unknown")]
+    kind = rest[0] if rest else "cash_flow"
+    c = cash_to_owner(price, earnings, kind, load_cfg(), re_value)
+    print(f"Multiple            {c.multiple:,.2f}x on the full price")
+    if re_value:
+        print(f"Business alone      {price - re_value:,.0f}  ({(price - re_value) / earnings:,.2f}x, before charging it rent)")
+        print(f"Real estate         {re_value:,.0f}  ({c.plan.real_estate_share:.1%} of the price)")
     print(f"Loan                {c.loan:,.0f}  (tier {c.tier})")
+    if re_value:
+        print(f"Structure           {c.plan.structure.replace('_', ' ')}, blended term {c.plan.term_years:.1f} years")
     print(f"Debt service / yr   {c.debt_service:,.0f}")
     band = {"target": "meets the income target",
             "platform": "platform range: clears the floor, short of the target",
@@ -75,6 +82,8 @@ def cmd_cash(args: list) -> None:
     near = ", within 10% of the floor" if c.near_floor else ""
     print(f"Cash to owner       {c.owner_cash:,.0f}  ({band}{near})")
     print(f"After paying a mgr  {c.owner_cash_after_manager:,.0f}")
+    if re_value:
+        print(f"As {c.plan.other_structure.replace('_', ' '):<17}{c.other_owner_cash:,.0f} to owner")
 
 
 def cmd_eval_model(args: list) -> None:

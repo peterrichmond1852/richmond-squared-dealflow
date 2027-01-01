@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS deals (
     in_radius TEXT,              -- yes | no | unknown
     drive_minutes INTEGER,
     asking_price REAL,
+    real_estate_value REAL,      -- part of asking_price, when the listing states it
     stated_earnings REAL,
     earnings_kind TEXT,          -- cash_flow | ebitda | unknown
     revenue REAL,
@@ -44,7 +45,7 @@ DEAL_COLS = [
     "asking_price", "stated_earnings", "earnings_kind", "revenue", "lane", "source_url",
 ]
 NUMERIC = {"id", "years_in_business", "asking_price", "stated_earnings", "revenue", "lane",
-           "drive_minutes", "employee_count"}
+           "drive_minutes", "employee_count", "real_estate_value"}
 WHOLE = {"id", "years_in_business", "lane", "drive_minutes", "employee_count"}
 
 

@@ -60,7 +60,8 @@ Industries that draw them: high end home audio, home theater, home automation
 and speaker building; controls, electronics and automation businesses. HVAC
 interests Pete as a platform industry.
 
-Personal interest areas: high end home audio; fitness, athletics and wellness.
+Personal interest areas: high end home audio; fitness, athletics and wellness;
+businesses that benefit society or the environment, such as solar energy.
 These are things Pete cares about outside work, and they are the strongest
 signal you have for "proud to own". When a deal is in one of them:
 - name the area in "interest_area";
@@ -107,7 +108,7 @@ Reply with one JSON object and nothing else:
   "attraction": "Industry" | "Location" | "Size" | "Price" | "Fit" | "Team in place" | "",
   "concern": "Industry" | "Distance" | "Size" | "Owner dependence" | "Price" | "Missing info" | "Fit" | "",
   "learnable": "high" | "medium" | "low" | "unknown",
-  "interest_area": "home audio" | "fitness and wellness" | "",
+  "interest_area": "home audio" | "fitness and wellness" | "social or environmental benefit" | "",
   "why": "one plain sentence a busy person can read in five seconds"
 }
 

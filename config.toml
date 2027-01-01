@@ -18,7 +18,12 @@ owner_salary_in_ebitda = 110000  # PLACEHOLDER: salary already deducted when a l
 rate = 0.1025                 # Chosen by Pete, Dec 30 2026: the SBA cap on a variable 7(a) loan
                               # over $350k (prime 7.25% + 3.00%). Moves when prime moves.
                               # Not a lender quote. Replace with one when available.
-term_years = 10
+term_years = 10               # business portion of the loan
+real_estate_term_years = 25   # real estate portion
+real_estate_structure = "blended"  # "blended": one loan, term weighted by each use's share
+                              # "two_loans": real estate and business financed separately
+                              # Both are reported for any deal with a known real estate value.
+                              # A 504 loan on the real estate is not modeled. Ask a lender.
 equity_pct = 0.10             # SBA minimum equity injection, confirm with lender
 sba_7a_cap = 5000000
 
