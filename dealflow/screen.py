@@ -19,6 +19,11 @@ class Result:
     cash: object = None
 
 
+def mentions_real_estate(deal: dict) -> bool:
+    text = f"{deal.get('business', '')} {deal.get('notes', '')}".lower()
+    return any(p in text for p in ("real estate", "with property", "acre", "building included"))
+
+
 def baseline_screen(deal: dict, cfg: dict) -> Result:
     scr = cfg["screen"]
     text = f"{deal['business']} {deal['notes']}".lower()
@@ -49,7 +54,14 @@ def baseline_screen(deal: dict, cfg: dict) -> Result:
             return Result("Low priority", "Missing info", flags)
         return Result("Pass", "Missing info", flags)
 
-    cash = cash_to_owner(price, earnings, deal["earnings_kind"], cfg)
+    re_value = deal.get("real_estate_value")
+    cash = cash_to_owner(price, earnings, deal["earnings_kind"], cfg, re_value)
+    if re_value:
+        flags.append(f"real estate is {cash.plan.real_estate_share:.0%} of the price: "
+                     f"{cash.plan.structure.replace('_', ' ')} term, {cash.plan.term_years:.1f} years blended")
+    elif mentions_real_estate(deal):
+        flags.append("includes real estate of unknown value: tested as a 10-year loan, "
+                     "which is too harsh. Get the real estate value")
     if cash.tier == "B":
         flags.append("tier B: needs 504, seller note or equity beyond 7(a)")
     if cash.multiple <= scr["low_multiple_warning"]:

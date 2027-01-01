@@ -14,6 +14,7 @@ import urllib.request
 from pathlib import Path
 
 from .finance import cash_to_owner
+from .screen import mentions_real_estate
 
 API_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2026-10-21"  # checked against platform.claude.com docs, Dec 29 2026
@@ -36,7 +37,7 @@ def cash_summary(deal: dict, cfg: dict) -> str:
     price, earnings = deal.get("asking_price"), deal.get("stated_earnings")
     if price is None or earnings is None:
         return "Cash test: cannot be run, price or earnings missing."
-    c = cash_to_owner(price, earnings, deal["earnings_kind"], cfg)
+    c = cash_to_owner(price, earnings, deal["earnings_kind"], cfg, deal.get("real_estate_value"))
     target = cfg["buyer"]["income_target"]
     floor = cfg["buyer"].get("income_floor", target)
     verdict = {
@@ -46,11 +47,22 @@ def cash_summary(deal: dict, cfg: dict) -> str:
     }[c.band]
     if c.near_floor:
         verdict += ", CLOSE TO THE FLOOR (within 10%, rests on assumed costs)"
+    loan_note = ""
+    if c.plan.structure != "single":
+        loan_note = (
+            f" Real estate is {c.plan.real_estate_share:.0%} of the price, so the loan is tested as "
+            f"{c.plan.structure.replace('_', ' ')} (blended term {c.plan.term_years:.1f} years). "
+            f"As {c.plan.other_structure.replace('_', ' ')} it would leave about {_money(c.other_owner_cash)}."
+        )
+    elif mentions_real_estate(deal):
+        loan_note = (" The listing includes real estate of unknown value. This was tested as a "
+                     "10-year loan, which understates cash to owner. Treat the result as a floor.")
     return (
         f"Cash test: {verdict}. Cash to owner about {_money(c.owner_cash)} a year against a "
         f"target of {_money(target)} and a floor of {_money(floor)}. Multiple {c.multiple:.1f}x. "
         f"After also paying a manager: {_money(c.owner_cash_after_manager)}. "
         f"Financing tier {c.tier} ({'fits SBA 7(a)' if c.tier == 'A' else 'needs more than SBA 7(a)'})."
+        f"{loan_note}"
     )
 
 
@@ -71,6 +83,8 @@ def next_action(deal: dict) -> str:
     todo = []
     if deal.get("stated_earnings") is None or deal.get("asking_price") is None:
         todo.append("get price and earnings")
+    if not deal.get("real_estate_value") and mentions_real_estate(deal):
+        todo.append("get the real estate value (the cash test assumes a 10-year loan without it)")
     if deal.get("drive_minutes") is None and deal.get("in_radius") != "no":
         todo.append("confirm location and drive time")
     if deal.get("years_in_business") is None:

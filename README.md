@@ -9,6 +9,23 @@ First version, built Dec 29, 2026. Python 3.11 or newer, no dependencies.
     python -m dealflow eval                  # baseline screen versus Pete's labels
     python -m dealflow cash 1600000 550000   # cash test for one deal
 
+## Deals that include real estate
+
+    python -m dealflow cash 3800000 527350 --real-estate 2000000
+
+A business loan runs up to 10 years and a real estate loan up to 25. When the
+real estate value is known, the cash test uses one loan with a blended term
+weighted by each use's share of the price, and also reports the result as two
+separate loans. This follows SBA SOP 50 10 8.1, in effect for applications
+numbered on or after October 1, 2026, as summarized by one law firm. The older
+rule that allowed 25 years on the whole loan when real estate was at least 51%
+of the proceeds is gone, so a listing that advertises it may be out of date.
+Confirm the structure with a lender. A 504 loan on the real estate is not
+modeled.
+
+When a listing mentions real estate but gives no value, the test falls back to
+a 10-year loan, says so, and treats the result as a floor.
+
 ## What is here
 
 | File | What it does |

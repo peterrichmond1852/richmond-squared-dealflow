@@ -37,5 +37,43 @@ class CashToOwner(unittest.TestCase):
         self.assertEqual(cash_to_owner(5000000, 1500000, "ebitda", CFG).tier, "A")
 
 
+class RealEstate(unittest.TestCase):
+    FIN = CFG["financing"]
+
+    def test_no_real_estate_is_one_ten_year_loan(self):
+        from dealflow.finance import loan_plan
+        plan = loan_plan(2000000, None, self.FIN)
+        self.assertEqual(plan.structure, "single")
+        self.assertEqual(plan.term_years, 10)
+        self.assertEqual(cash_to_owner(2000000, 500000, "cash_flow", CFG).owner_cash,
+                         cash_to_owner(2000000, 500000, "cash_flow", CFG, 0).owner_cash)
+
+    def test_blended_term_matches_the_published_example(self):
+        # $5M purchase, $3M real estate: 60% x 25 years + 40% x 10 years = 19 years.
+        from dealflow.finance import loan_plan
+        plan = loan_plan(5000000, 3000000, self.FIN)
+        self.assertEqual(plan.structure, "blended")
+        self.assertAlmostEqual(plan.term_years, 19.0)
+        self.assertAlmostEqual(plan.real_estate_share, 0.60)
+
+    def test_fabrication_listing(self):
+        # $3.8M asking price with $2M of real estate.
+        from dealflow.finance import loan_plan
+        plan = loan_plan(3800000, 2000000, self.FIN)
+        self.assertAlmostEqual(plan.term_years, 17.9, places=1)
+        # Two loans cost more per year at the start than one blended loan.
+        self.assertGreater(plan.other_debt_service, plan.debt_service)
+
+    def test_real_estate_helps_cash_to_owner(self):
+        without = cash_to_owner(3800000, 527350, "cash_flow", CFG)
+        with_re = cash_to_owner(3800000, 527350, "cash_flow", CFG, 2000000)
+        self.assertGreater(with_re.owner_cash, without.owner_cash)
+        self.assertLess(with_re.other_owner_cash, with_re.owner_cash)
+
+    def test_real_estate_cannot_exceed_the_price(self):
+        with self.assertRaises(ValueError):
+            cash_to_owner(1000000, 300000, "cash_flow", CFG, 1500000)
+
+
 if __name__ == "__main__":
     unittest.main()
