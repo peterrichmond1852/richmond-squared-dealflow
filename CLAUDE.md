@@ -53,8 +53,16 @@ deals labeled by Pete. Do not edit the labels. They are a record of his
 decisions and reasons, useful for finding new rules, not a training target.
 
 The yardstick for any model step is extraction accuracy: do the facts it pulls
-from a listing match the source when checked by hand. That set does not exist
-yet and is the next thing to build.
+from a listing match the source when checked by hand.
+
+- `dealflow/extract.py` does the extraction and checks every fact against the
+  listing text (the quote must be in the listing, a number must be in its quote).
+- Saved listings go in `data/listings/`, which is not committed.
+- `data/extraction_key.csv` is the hand-checked key. A person fills it in. Do
+  not edit it to make a score look better. It does not exist until Pete has
+  checked a first set.
+- `python -m dealflow eval-extract` scores a draft against the key. An invented
+  value (the key is blank, the model gave a number) is the worst kind of miss.
 
 ## Working style
 

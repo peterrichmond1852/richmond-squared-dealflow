@@ -9,3 +9,6 @@ env_variables
 env_variables.*
 .env.*
 *.key
+
+# Saved listing text. Other people's words, and possibly under NDA.
+data/listings/

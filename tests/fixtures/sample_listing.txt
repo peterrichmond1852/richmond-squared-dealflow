@@ -1,0 +1,13 @@
+Precision Widget Fabrication Shop with Real Estate
+Dexter, MI (Washtenaw County)
+
+Asking Price: $1,450,000
+Cash Flow: $412,500
+Gross Revenue: $2.1M
+Established: 1998
+Employees: 14
+Real Estate: Included in asking price
+
+This made-up listing exists only for the test suite. The shop makes widgets
+for regional customers. Later in the text the seller says adjusted cash flow
+of $398,000 for the most recent year. Owners are retiring.
