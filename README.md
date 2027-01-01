@@ -57,3 +57,23 @@ so these numbers change real outcomes.
 - Drive time lookup, employee count, owner tenure (columns exist, empty)
 - Census pipeline for lane 1
 - Weekly digest and one-pager output
+
+## Pulling facts out of a listing
+
+The model copies facts from a listing. Code checks each one against the text.
+
+1. Save listings into `data/listings/` (create the folder, it is not committed).
+   Either save the web page as `.html`, or paste the text into a `.txt` file
+   with the listing's link as the first line.
+2. `python -m dealflow extract-all` writes `results/extraction-<model>.csv` and
+   prints each fact beside the words it came from. Lines marked CHECK failed a
+   check. Lines marked CONFLICT are places the listing disagrees with itself.
+3. To build the yardstick, copy that file to `data/extraction_key.csv`, check
+   every cell against the listing, fix what is wrong, and fill in `checked_by`
+   and `checked_on`. Blank means the listing does not say.
+4. `python -m dealflow eval-extract` scores a draft against the key. Run
+   `extract-all --model claude-haiku-5-5` and score again to compare models.
+
+Checking a copy of the model's draft is quick, but it makes misses easy to
+overlook: a blank cell looks correct. Read each listing for facts the draft
+left blank.

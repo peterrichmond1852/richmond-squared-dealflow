@@ -8,6 +8,12 @@
                                 (needs ANTHROPIC_API_KEY in the environment)
                                 --data scores a different labeled file, using
                                 all of batch 1 as examples
+    python -m dealflow extract FILE [--model ID]
+                                pull the facts out of one saved listing
+    python -m dealflow extract-all [--dir data/listings] [--model ID]
+                                do every saved listing, write a draft sheet
+    python -m dealflow eval-extract [--draft FILE] [--key FILE]
+                                score a draft against the hand-checked key
 """
 
 import sys
@@ -139,11 +145,108 @@ def cmd_eval_model(args: list) -> None:
     print(f"Full results saved to {path.relative_to(ROOT)}")
 
 
+LISTINGS = ROOT / "data" / "listings"
+EXTRACTION_KEY = ROOT / "data" / "extraction_key.csv"
+
+
+def _opt(args: list, name: str, default):
+    return args[args.index(name) + 1] if name in args else default
+
+
+def _print_extraction(name: str, out: dict) -> None:
+    print(name)
+    print(f"  {out['summary'] or '(no summary)'}")
+    for field, value in out["facts"].items():
+        shown = "not stated" if value is None else (f"{value:,}" if isinstance(value, int) and "year" not in field else value)
+        quote = f'   "{out["quotes"][field]}"' if out["quotes"][field] else ""
+        print(f"  {field:<19}{shown}{quote}")
+    for c in out["conflicts"]:
+        print(f"  CONFLICT  {c}")
+    for f in out["flags"]:
+        print(f"  CHECK     {f}")
+
+
+def cmd_extract(args: list) -> None:
+    from . import extract as ex
+
+    path = Path(args[0])
+    out = ex.extract(ex.read_listing(path), model=_opt(args, "--model", ex.DEFAULT_MODEL))
+    _print_extraction(path.name, out)
+
+
+def cmd_extract_all(args: list) -> None:
+    import csv
+
+    from . import extract as ex
+
+    folder = Path(_opt(args, "--dir", str(LISTINGS)))
+    model = _opt(args, "--model", ex.DEFAULT_MODEL)
+    files = sorted(p for p in folder.glob("*") if p.suffix.lower() in (".txt", ".html", ".htm"))
+    if not files:
+        sys.exit(f"No .txt or .html listings found in {folder}")
+    out_dir = ROOT / "results"
+    out_dir.mkdir(exist_ok=True)
+    out_path = out_dir / f"extraction-{model}.csv"
+    flagged = 0
+    with open(out_path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(list(ex.KEY_COLUMNS) + ["flags", "conflicts", "summary"])
+        for p in files:
+            out = ex.extract(ex.read_listing(p), model=model)
+            _print_extraction(p.name, out)
+            print()
+            flagged += bool(out["flags"])
+            w.writerow([p.name, ex.source_url(p)]
+                       + ["" if out["facts"][fld] is None else out["facts"][fld] for fld in ex.FIELDS]
+                       + ["", "", " | ".join(out["flags"]), " | ".join(out["conflicts"]), out["summary"]])
+    print(f"{len(files)} listings, {flagged} with something to check.")
+    print(f"Draft saved to {out_path.relative_to(ROOT)}")
+    if not EXTRACTION_KEY.exists():
+        print("To make the yardstick: copy that file to data/extraction_key.csv, check every cell")
+        print("against the listing, fix what is wrong, and fill in checked_by and checked_on.")
+
+
+def cmd_eval_extract(args: list) -> None:
+    from . import extract as ex
+
+    key_path = Path(_opt(args, "--key", str(EXTRACTION_KEY)))
+    if not key_path.exists():
+        sys.exit(f"No key at {key_path}. Run extract-all, then hand-check a copy of the draft.")
+    draft_arg = _opt(args, "--draft", None)
+    if draft_arg:
+        draft_path = Path(draft_arg)
+    else:
+        drafts = sorted((ROOT / "results").glob("extraction-*.csv"), key=lambda p: p.stat().st_mtime)
+        if not drafts:
+            sys.exit("No draft found in results/. Run extract-all first.")
+        draft_path = drafts[-1]
+    s = ex.score(ex.read_facts_csv(draft_path), ex.read_facts_csv(key_path))
+    print(f"Draft: {draft_path.name}   Key: {key_path.name}   Listings scored: {s['listings']}")
+    print(f"{'field':<20}{'right':>6}{'wrong':>7}{'invented':>10}{'missed':>8}")
+    total = right = invented = 0
+    for field, c in s["per_field"].items():
+        print(f"{field:<20}{c['right']:>6}{c['wrong']:>7}{c['invented']:>10}{c['missed']:>8}")
+        total += sum(c.values())
+        right += c["right"]
+        invented += c["invented"]
+    if total:
+        print(f"\nCells right: {right} of {total} ({right / total:.0%}).  Invented values: {invented}")
+    for name, field, kind, got, truth in s["misses"]:
+        print(f"  {kind:<9}{name}: {field}  model={got!r}  key={truth!r}")
+    if s["not_extracted"]:
+        print(f"In the key but not in the draft: {', '.join(s['not_extracted'])}")
+
+
 def main() -> None:
     cmd, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     if cmd == "eval-model":
         try:
             cmd_eval_model(args)
+        except RuntimeError as e:
+            sys.exit(str(e))
+    elif cmd in ("extract", "extract-all", "eval-extract") and (cmd != "extract" or args):
+        try:
+            {"extract": cmd_extract, "extract-all": cmd_extract_all, "eval-extract": cmd_eval_extract}[cmd](args)
         except RuntimeError as e:
             sys.exit(str(e))
     elif cmd == "load":
