@@ -18,9 +18,10 @@ Rules
   Do not decide what the figure "really" is. Copy the label.
 - A listing often has summary fields at the top and a written description below.
   When the two give different figures for the same thing, the description is
-  the stated figure, and the disagreement goes in conflicts. If the description
-  only rounds the field's number ("$527,000" for $527,350), they agree: use the
-  exact number.
+  the stated figure, and the disagreement goes in conflicts. This applies only
+  when the two figures are more than 2% apart. Within 2% they are the same
+  number written loosely ("$527,000" for $527,350, or "$6.2M" for $6,132,270):
+  use the more exact one and do not report a conflict.
 - A projected, pro-forma, forecast or "on pace for" profit figure is never
   earnings. If the only profit figure is a projection, earnings and
   earnings_kind are null, and the projection is mentioned in conflicts.
